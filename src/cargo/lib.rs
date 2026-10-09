@@ -1,5 +1,4 @@
-// Firebox: util/flock.rs uses std::os::wasi::io::AsRawFd in its wasi mod sys
-// arm (#186). Opt into the unstable wasi_ext feature on wasi targets.
+// Firebox: the WASIX Unix ABI shim (including flock AsRawFd) needs wasi_ext.
 #![cfg_attr(target_os = "wasi", feature(wasi_ext))]
 
 //! # Cargo as a library

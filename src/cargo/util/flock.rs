@@ -430,47 +430,54 @@ fn is_on_nfs_mount(_path: &Path) -> bool {
     false
 }
 
-#[cfg(unix)]
+#[cfg(any(unix, all(target_os = "wasi", target_vendor = "wasmer")))]
 mod sys {
     use std::fs::File;
     use std::io::{Error, Result};
     use std::os::unix::io::AsRawFd;
 
-    #[cfg(not(target_os = "solaris"))]
+    #[cfg(not(any(target_os = "solaris", target_os = "wasi")))]
     const LOCK_SH: i32 = libc::LOCK_SH;
-    #[cfg(target_os = "solaris")]
+    #[cfg(any(target_os = "solaris", target_os = "wasi"))]
     const LOCK_SH: i32 = 1;
-    #[cfg(not(target_os = "solaris"))]
+    #[cfg(not(any(target_os = "solaris", target_os = "wasi")))]
     const LOCK_EX: i32 = libc::LOCK_EX;
-    #[cfg(target_os = "solaris")]
+    #[cfg(any(target_os = "solaris", target_os = "wasi"))]
     const LOCK_EX: i32 = 2;
-    #[cfg(not(target_os = "solaris"))]
+    #[cfg(not(any(target_os = "solaris", target_os = "wasi")))]
     const LOCK_NB: i32 = libc::LOCK_NB;
-    #[cfg(target_os = "solaris")]
+    #[cfg(any(target_os = "solaris", target_os = "wasi"))]
     const LOCK_NB: i32 = 4;
-    #[cfg(not(target_os = "solaris"))]
+    #[cfg(not(any(target_os = "solaris", target_os = "wasi")))]
     const LOCK_UN: i32 = libc::LOCK_UN;
-    #[cfg(target_os = "solaris")]
+    #[cfg(any(target_os = "solaris", target_os = "wasi"))]
     const LOCK_UN: i32 = 8;
 
+    // WASIX is a Unix libc ABI target, but libc-rs does not yet declare flock.
+    // Use the same BSD flags and real libc entry point as the Unix path.
+    #[cfg(target_os = "wasi")]
+    unsafe extern "C" {
+        fn flock(fd: libc::c_int, operation: libc::c_int) -> libc::c_int;
+    }
+
     pub(super) fn lock_shared(file: &File) -> Result<()> {
-        flock(file, LOCK_SH)
+        flock_file(file, LOCK_SH)
     }
 
     pub(super) fn lock_exclusive(file: &File) -> Result<()> {
-        flock(file, LOCK_EX)
+        flock_file(file, LOCK_EX)
     }
 
     pub(super) fn try_lock_shared(file: &File) -> Result<()> {
-        flock(file, LOCK_SH | LOCK_NB)
+        flock_file(file, LOCK_SH | LOCK_NB)
     }
 
     pub(super) fn try_lock_exclusive(file: &File) -> Result<()> {
-        flock(file, LOCK_EX | LOCK_NB)
+        flock_file(file, LOCK_EX | LOCK_NB)
     }
 
     pub(super) fn unlock(file: &File) -> Result<()> {
-        flock(file, LOCK_UN)
+        flock_file(file, LOCK_UN)
     }
 
     pub(super) fn error_contended(err: &Error) -> bool {
@@ -489,8 +496,14 @@ mod sys {
     }
 
     #[cfg(not(target_os = "solaris"))]
-    fn flock(file: &File, flag: libc::c_int) -> Result<()> {
+    fn flock_file(file: &File, flag: libc::c_int) -> Result<()> {
+        #[cfg(not(target_os = "wasi"))]
         let ret = unsafe { libc::flock(file.as_raw_fd(), flag) };
+        #[cfg(target_os = "wasi")]
+        let ret = {
+            tracing::debug!("WASIX flock locking enabled (#X80)");
+            unsafe { flock(file.as_raw_fd(), flag) }
+        };
         if ret < 0 {
             Err(Error::last_os_error())
         } else {
@@ -499,7 +512,7 @@ mod sys {
     }
 
     #[cfg(target_os = "solaris")]
-    fn flock(file: &File, flag: libc::c_int) -> Result<()> {
+    fn flock_file(file: &File, flag: libc::c_int) -> Result<()> {
         // Solaris lacks flock(), so try to emulate using fcntl()
         let mut flock = libc::flock {
             l_type: 0,
@@ -532,51 +545,6 @@ mod sys {
         } else {
             Ok(())
         }
-    }
-}
-
-#[cfg(target_os = "wasi")]
-mod sys {
-    // wasix-libc ships sys/file.h declaring flock(int, int) but no
-    // implementation in libc.a (only flockfile, which is the POSIX FILE*
-    // stream lock — different syscall). Without an implementation, an
-    // extern "C" declaration becomes a wasm `env.flock` import that
-    // wasmer's WASIX runtime refuses to satisfy at instantiation.
-    //
-    // For #186 cargo M2, all lock ops are stubbed out: cargo's flock is
-    // best-effort cache corruption protection across concurrent invocations,
-    // and firebox runs one cargo at a time. A correct implementation would
-    // be a fcntl(F_SETLK)-based shim or a wasix-libc patch adding flock; both
-    // tracked as future work.
-    use std::fs::File;
-    use std::io::{Error, Result};
-
-    pub(super) fn lock_shared(_file: &File) -> Result<()> {
-        Ok(())
-    }
-
-    pub(super) fn lock_exclusive(_file: &File) -> Result<()> {
-        Ok(())
-    }
-
-    pub(super) fn try_lock_shared(_file: &File) -> Result<()> {
-        Ok(())
-    }
-
-    pub(super) fn try_lock_exclusive(_file: &File) -> Result<()> {
-        Ok(())
-    }
-
-    pub(super) fn unlock(_file: &File) -> Result<()> {
-        Ok(())
-    }
-
-    pub(super) fn error_contended(_err: &Error) -> bool {
-        false
-    }
-
-    pub(super) fn error_unsupported(_err: &Error) -> bool {
-        false
     }
 }
 

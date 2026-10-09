@@ -542,7 +542,7 @@ fn maybe_readonly(err: &anyhow::Error) -> bool {
                 return true;
             }
 
-            #[cfg(unix)]
+            #[cfg(any(unix, all(target_os = "wasi", target_vendor = "wasmer")))]
             return io.raw_os_error() == Some(libc::EROFS);
         }
 
