@@ -2780,7 +2780,7 @@ checksum = "884e2677b40cc8c339eaefcb701c32ef1fd2493d71118dc0ca4b6a736c93bd67"
 [[package]]
 name = "libc"
 version = "0.2.174"
-source = "git+https://github.com/jmfirth/firebox-libc?branch=firebox-patches#3b2acec58a5e69ffaa5a80af0cebfe50b95f1c9a"
+source = "git+https://github.com/jmfirth/firebox-libc?rev=c91cb118b0cddd5f5ac00367faa22627fe3cb7b2#c91cb118b0cddd5f5ac00367faa22627fe3cb7b2"
 
 [[package]]
 name = "libgit2-sys"

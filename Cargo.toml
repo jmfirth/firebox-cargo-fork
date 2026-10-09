@@ -299,7 +299,7 @@ gix-index = { git = "https://github.com/jmfirth/firebox-gix-index", branch = "fi
 # (target_vendor="wasmer" gate). Adds src/wasi/wasmer.rs with extern fns
 # + struct/const definitions whose values were verified by C-preprocessor
 # probe against the firebox-wasix-libc sysroot. Required for socket2 below.
-libc = { git = "https://github.com/jmfirth/firebox-libc", branch = "firebox-patches" }
+libc = { git = "https://github.com/jmfirth/firebox-libc", rev = "c91cb118b0cddd5f5ac00367faa22627fe3cb7b2" }
 # socket2 0.5.10 — cfg-extends the unix path to compile on wasi via the
 # libc-rs fork above. Used by curl-rs to set CLOEXEC on libcurl-opened
 # sockets; compile-only on wasi for cargo's crates.io fetch path.

@@ -436,48 +436,41 @@ mod sys {
     use std::io::{Error, Result};
     use std::os::unix::io::AsRawFd;
 
-    #[cfg(not(any(target_os = "solaris", target_os = "wasi")))]
+    #[cfg(not(target_os = "solaris"))]
     const LOCK_SH: i32 = libc::LOCK_SH;
-    #[cfg(any(target_os = "solaris", target_os = "wasi"))]
+    #[cfg(target_os = "solaris")]
     const LOCK_SH: i32 = 1;
-    #[cfg(not(any(target_os = "solaris", target_os = "wasi")))]
+    #[cfg(not(target_os = "solaris"))]
     const LOCK_EX: i32 = libc::LOCK_EX;
-    #[cfg(any(target_os = "solaris", target_os = "wasi"))]
+    #[cfg(target_os = "solaris")]
     const LOCK_EX: i32 = 2;
-    #[cfg(not(any(target_os = "solaris", target_os = "wasi")))]
+    #[cfg(not(target_os = "solaris"))]
     const LOCK_NB: i32 = libc::LOCK_NB;
-    #[cfg(any(target_os = "solaris", target_os = "wasi"))]
+    #[cfg(target_os = "solaris")]
     const LOCK_NB: i32 = 4;
-    #[cfg(not(any(target_os = "solaris", target_os = "wasi")))]
+    #[cfg(not(target_os = "solaris"))]
     const LOCK_UN: i32 = libc::LOCK_UN;
-    #[cfg(any(target_os = "solaris", target_os = "wasi"))]
+    #[cfg(target_os = "solaris")]
     const LOCK_UN: i32 = 8;
 
-    // WASIX is a Unix libc ABI target, but libc-rs does not yet declare flock.
-    // Use the same BSD flags and real libc entry point as the Unix path.
-    #[cfg(target_os = "wasi")]
-    unsafe extern "C" {
-        fn flock(fd: libc::c_int, operation: libc::c_int) -> libc::c_int;
-    }
-
     pub(super) fn lock_shared(file: &File) -> Result<()> {
-        flock_file(file, LOCK_SH)
+        flock(file, LOCK_SH)
     }
 
     pub(super) fn lock_exclusive(file: &File) -> Result<()> {
-        flock_file(file, LOCK_EX)
+        flock(file, LOCK_EX)
     }
 
     pub(super) fn try_lock_shared(file: &File) -> Result<()> {
-        flock_file(file, LOCK_SH | LOCK_NB)
+        flock(file, LOCK_SH | LOCK_NB)
     }
 
     pub(super) fn try_lock_exclusive(file: &File) -> Result<()> {
-        flock_file(file, LOCK_EX | LOCK_NB)
+        flock(file, LOCK_EX | LOCK_NB)
     }
 
     pub(super) fn unlock(file: &File) -> Result<()> {
-        flock_file(file, LOCK_UN)
+        flock(file, LOCK_UN)
     }
 
     pub(super) fn error_contended(err: &Error) -> bool {
@@ -496,14 +489,8 @@ mod sys {
     }
 
     #[cfg(not(target_os = "solaris"))]
-    fn flock_file(file: &File, flag: libc::c_int) -> Result<()> {
-        #[cfg(not(target_os = "wasi"))]
+    fn flock(file: &File, flag: libc::c_int) -> Result<()> {
         let ret = unsafe { libc::flock(file.as_raw_fd(), flag) };
-        #[cfg(target_os = "wasi")]
-        let ret = {
-            tracing::debug!("WASIX flock locking enabled (#X80)");
-            unsafe { flock(file.as_raw_fd(), flag) }
-        };
         if ret < 0 {
             Err(Error::last_os_error())
         } else {
@@ -512,7 +499,7 @@ mod sys {
     }
 
     #[cfg(target_os = "solaris")]
-    fn flock_file(file: &File, flag: libc::c_int) -> Result<()> {
+    fn flock(file: &File, flag: libc::c_int) -> Result<()> {
         // Solaris lacks flock(), so try to emulate using fcntl()
         let mut flock = libc::flock {
             l_type: 0,
