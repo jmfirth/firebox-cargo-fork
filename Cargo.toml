@@ -307,7 +307,7 @@ libssh2-sys = { path = "third-party/libssh2-sys" }
 # Firebox #244: keep standalone Cargo and Rust bootstrap on the same
 # dependency sources for WASIX file time, tar permissions and the jobserver.
 filetime = { git = "https://github.com/jmfirth/firebox-filetime", rev = "d3a70a7c89622ce9e56401161b0760a3a9ef2105" }
-tar = { git = "https://github.com/jmfirth/firebox-tar", rev = "ac07e10cfa1334bc6cfb71e9ac2077982775ffbe" }
+tar = { git = "https://github.com/jmfirth/firebox-tar", rev = "239e42bf62a3977c0a09b24caed6c45a1ba3b9b5" }
 jobserver = { git = "https://github.com/jmfirth/firebox-jobserver", rev = "48e3684bf32dc39f7bc1b87d296b6c5028e373a1" }
 # Firebox #186: WASIX capability and executable-bit support for gitoxide.
 gix-fs = { git = "https://github.com/jmfirth/firebox-gix-fs", rev = "7227c790b03e37bb47eff0cd685f3753b6748517" }
@@ -318,7 +318,7 @@ gix-index = { git = "https://github.com/jmfirth/firebox-gix-index", rev = "9678f
 # Keep the WASIX flock and filesystem constants aligned with wasix-libc.
 libc = { git = "https://github.com/jmfirth/firebox-libc", rev = "e81b8c615f5bc0a1f401832c502fed53accd1a12" }
 # Expose the POSIX socket path to WASIX.
-socket2 = { git = "https://github.com/jmfirth/firebox-socket2", rev = "cf5526e0482ebade1f42520bce0d76f1e5dabe65" }
+socket2 = { git = "https://github.com/jmfirth/firebox-socket2", rev = "3d114676687d2ed5d9a17732928c9da96f67dbdb" }
 # Enable the gix-tempfile dependency when WASIX uses streaming-input.
 gix-pack = { git = "https://github.com/jmfirth/firebox-gix-pack", rev = "c20ce4e75b12fd4a29e5891eef9bb384c5f05c33" }
 # Extend the POSIX socket types to WASIX for curl.

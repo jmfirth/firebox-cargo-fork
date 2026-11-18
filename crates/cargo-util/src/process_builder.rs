@@ -622,7 +622,7 @@ mod imp {
 
 #[cfg(target_os = "wasi")]
 mod imp {
-    use super::{ProcessBuilder, ProcessError};
+    use super::ProcessBuilder;
     use anyhow::Result;
     use std::io;
 

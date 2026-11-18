@@ -4717,7 +4717,7 @@ dependencies = [
 [[package]]
 name = "socket2"
 version = "0.6.3"
-source = "git+https://github.com/jmfirth/firebox-socket2?rev=cf5526e0482ebade1f42520bce0d76f1e5dabe65#cf5526e0482ebade1f42520bce0d76f1e5dabe65"
+source = "git+https://github.com/jmfirth/firebox-socket2?rev=3d114676687d2ed5d9a17732928c9da96f67dbdb#3d114676687d2ed5d9a17732928c9da96f67dbdb"
 dependencies = [
  "libc",
  "windows-sys 0.60.2",
@@ -4838,7 +4838,7 @@ dependencies = [
 [[package]]
 name = "tar"
 version = "0.4.45"
-source = "git+https://github.com/jmfirth/firebox-tar?rev=ac07e10cfa1334bc6cfb71e9ac2077982775ffbe#ac07e10cfa1334bc6cfb71e9ac2077982775ffbe"
+source = "git+https://github.com/jmfirth/firebox-tar?rev=239e42bf62a3977c0a09b24caed6c45a1ba3b9b5#239e42bf62a3977c0a09b24caed6c45a1ba3b9b5"
 dependencies = [
  "filetime",
  "libc",

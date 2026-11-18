@@ -1,6 +1,3 @@
-// Firebox: the WASIX Unix ABI shim (including flock AsRawFd) needs wasi_ext.
-#![cfg_attr(target_os = "wasi", feature(wasi_ext))]
-
 //! # Cargo as a library
 //!
 //! There are two places you can find API documentation of cargo-the-library,
