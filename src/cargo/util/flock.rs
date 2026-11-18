@@ -455,7 +455,7 @@ pub fn is_on_nfs_mount(_path: &Path) -> bool {
     false
 }
 
-#[cfg(unix)]
+#[cfg(any(unix, all(target_os = "wasi", target_vendor = "wasmer")))]
 fn error_unsupported(err: &std::io::Error) -> bool {
     match err.raw_os_error() {
         // Unfortunately, depending on the target, these may or may not be the same.

@@ -645,6 +645,20 @@ mod imp {
     }
 }
 
+#[cfg(target_os = "wasi")]
+mod imp {
+    use super::{Shell, TtyWidth};
+    use std::io::Write;
+
+    pub fn stderr_width() -> TtyWidth {
+        TtyWidth::NoTty
+    }
+
+    pub fn err_erase_line(shell: &mut Shell) {
+        let _ = shell.output.stderr().write_all(b"\x1B[K");
+    }
+}
+
 #[cfg(windows)]
 mod imp {
     use std::{cmp, mem, ptr};

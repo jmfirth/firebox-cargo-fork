@@ -130,6 +130,7 @@ winnow = "1.0.1"
 
 [workspace.lints.rust]
 rust_2018_idioms = "warn" # TODO: could this be removed?
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_vendor, values("wasmer"))'] }
 
 [workspace.lints.rustdoc]
 private_intra_doc_links = "allow"
@@ -237,7 +238,7 @@ url.workspace = true
 walkdir.workspace = true
 winnow.workspace = true
 
-[target.'cfg(unix)'.dependencies]
+[target.'cfg(any(unix, target_os = "wasi"))'.dependencies]
 libc.workspace = true
 
 [target.'cfg(target_os = "linux")'.dependencies]
@@ -303,3 +304,35 @@ workspace = true
 
 [patch.crates-io]
 libssh2-sys = { path = "third-party/libssh2-sys" }
+# Firebox #244: keep standalone Cargo and Rust bootstrap on the same
+# dependency sources for WASIX file time, tar permissions and the jobserver.
+filetime = { git = "https://github.com/jmfirth/firebox-filetime", rev = "d3a70a7c89622ce9e56401161b0760a3a9ef2105" }
+tar = { git = "https://github.com/jmfirth/firebox-tar", rev = "ac07e10cfa1334bc6cfb71e9ac2077982775ffbe" }
+jobserver = { git = "https://github.com/jmfirth/firebox-jobserver", rev = "48e3684bf32dc39f7bc1b87d296b6c5028e373a1" }
+# Firebox #186: WASIX capability and executable-bit support for gitoxide.
+gix-fs = { git = "https://github.com/jmfirth/firebox-gix-fs", rev = "7227c790b03e37bb47eff0cd685f3753b6748517" }
+# Extend the AIX/Hurd stat timestamps arm to WASIX.
+# wasi-libc's libc::stat uses POSIX-2008 st_mtim/st_ctim, not Linux's
+# st_mtime/st_mtime_nsec. Same fork pattern as gix-fs above.
+gix-index = { git = "https://github.com/jmfirth/firebox-gix-index", rev = "9678f994bde4b0e3002980efb98f1c6cc55244fc" }
+# Keep the WASIX flock and filesystem constants aligned with wasix-libc.
+libc = { git = "https://github.com/jmfirth/firebox-libc", rev = "e81b8c615f5bc0a1f401832c502fed53accd1a12" }
+# Expose the POSIX socket path to WASIX.
+socket2 = { git = "https://github.com/jmfirth/firebox-socket2", rev = "cf5526e0482ebade1f42520bce0d76f1e5dabe65" }
+# Enable the gix-tempfile dependency when WASIX uses streaming-input.
+gix-pack = { git = "https://github.com/jmfirth/firebox-gix-pack", rev = "c20ce4e75b12fd4a29e5891eef9bb384c5f05c33" }
+# Extend the POSIX socket types to WASIX for curl.
+curl-sys = { git = "https://github.com/jmfirth/firebox-curl-sys", rev = "5f3be5f3477d2140a06aaaeae1b0d8e3f3b64b1b" }
+# Extend vendored libgit2's POSIX thread gates to WASIX.
+libgit2-sys = { git = "https://github.com/jmfirth/firebox-libgit2-sys", rev = "0f20bd235de02d4509b420de1bda46234fd791d0" }
+# Route WASIX through std::env::home_dir.
+home = { git = "https://github.com/jmfirth/firebox-home", rev = "1c20cc1fbf4a29e8479eec20048980ad5883a5fe" }
+# High-level Rust wrapper around curl-sys. Adds wasi
+# cfg arms for cvt, setopt_path, path2cstr (using std::os::wasi
+# instead of std::os::unix). Also opts in to the unstable wasi_ext
+# feature for std::os::wasi::{ffi, io} access.
+curl = { git = "https://github.com/jmfirth/firebox-curl", rev = "3134a6bc16ac034f0815015f21138693d640b804" }
+# High-level Rust wrapper around libgit2-sys. Same
+# pattern: wasi cfg arms for util::bytes2path, IntoCString for OsString,
+# extend openssl_env_init no-op to include wasi.
+git2 = { git = "https://github.com/jmfirth/firebox-git2", rev = "4a507f103cecd8a3fd4ffa4ca518b0b3925261d4" }

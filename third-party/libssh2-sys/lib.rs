@@ -316,7 +316,7 @@ pub struct LIBSSH2_USERAUTH_KBDINT_RESPONSE {
     pub length: c_uint,
 }
 
-#[cfg(unix)]
+#[cfg(any(unix, target_os = "wasi"))]
 pub type libssh2_socket_t = c_int;
 #[cfg(all(windows, target_pointer_width = "32"))]
 pub type libssh2_socket_t = u32;
@@ -775,9 +775,9 @@ pub fn init() {
         assert_eq!(libssh2_init(LIBSSH2_INIT_NO_CRYPTO), 0);
     }
 
-    #[cfg(windows)]
+    #[cfg(any(windows, target_os = "wasi"))]
     unsafe fn platform_init() {
-        // On Windows we want to be sure to tell libssh2 to initialize
+        // On Windows and WASI we tell libssh2 to initialize
         // everything, as we're not managing crypto elsewhere ourselves. Also to
         // fix alexcrichton/git2-rs#202
         assert_eq!(libssh2_init(0), 0);

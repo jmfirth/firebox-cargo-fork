@@ -354,7 +354,8 @@ fn build_work(build_runner: &mut BuildRunner<'_, '_>, unit: &Unit) -> CargoResul
     } else {
         unit.target.name().to_string()
     };
-    let to_exec = script_dir.join(bin_name);
+    // The host build script is staged with the host executable suffix.
+    let to_exec = script_dir.join(format!("{bin_name}{}", std::env::consts::EXE_SUFFIX));
 
     // Start preparing the process to execute, starting out with some
     // environment variables. Note that the profile-related environment

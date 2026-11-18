@@ -979,8 +979,7 @@ dependencies = [
 [[package]]
 name = "curl"
 version = "0.4.49"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "79fc3b6dd0b87ba36e565715bf9a2ced221311db47bd18011676f24a6066edbc"
+source = "git+https://github.com/jmfirth/firebox-curl?rev=3134a6bc16ac034f0815015f21138693d640b804#3134a6bc16ac034f0815015f21138693d640b804"
 dependencies = [
  "curl-sys",
  "libc",
@@ -994,8 +993,7 @@ dependencies = [
 [[package]]
 name = "curl-sys"
 version = "0.4.87+curl-8.19.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "61a460380f0ef783703dcbe909107f39c162adeac050d73c850055118b5b6327"
+source = "git+https://github.com/jmfirth/firebox-curl-sys?rev=5f3be5f3477d2140a06aaaeae1b0d8e3f3b64b1b#5f3be5f3477d2140a06aaaeae1b0d8e3f3b64b1b"
 dependencies = [
  "cc",
  "libc",
@@ -1309,8 +1307,7 @@ checksum = "64cd1e32ddd350061ae6edb1b082d7c54915b5c672c389143b9a63403a109f24"
 [[package]]
 name = "filetime"
 version = "0.2.27"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f98844151eee8917efc50bd9e8318cb963ae8b297431495d3f758616ea5c57db"
+source = "git+https://github.com/jmfirth/firebox-filetime?rev=d3a70a7c89622ce9e56401161b0760a3a9ef2105#d3a70a7c89622ce9e56401161b0760a3a9ef2105"
 dependencies = [
  "cfg-if",
  "libc",
@@ -1510,8 +1507,7 @@ dependencies = [
 [[package]]
 name = "git2"
 version = "0.20.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7b88256088d75a56f8ecfa070513a775dd9107f6530ef14919dac831af9cfe2b"
+source = "git+https://github.com/jmfirth/firebox-git2?rev=4a507f103cecd8a3fd4ffa4ca518b0b3925261d4#4a507f103cecd8a3fd4ffa4ca518b0b3925261d4"
 dependencies = [
  "bitflags",
  "libc",
@@ -1880,8 +1876,7 @@ dependencies = [
 [[package]]
 name = "gix-fs"
 version = "0.19.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a964b4aec683eb0bacb87533defa80805bb4768056371a47ab38b00a2d377b72"
+source = "git+https://github.com/jmfirth/firebox-gix-fs?rev=7227c790b03e37bb47eff0cd685f3753b6748517#7227c790b03e37bb47eff0cd685f3753b6748517"
 dependencies = [
  "bstr",
  "fastrand",
@@ -1942,8 +1937,7 @@ dependencies = [
 [[package]]
 name = "gix-index"
 version = "0.49.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1bae54ab14e4e74d5dda60b82ea7afad7c8eb3be68283d6d5f29bd2e6d47fff7"
+source = "git+https://github.com/jmfirth/firebox-gix-index?rev=9678f994bde4b0e3002980efb98f1c6cc55244fc#9678f994bde4b0e3002980efb98f1c6cc55244fc"
 dependencies = [
  "bitflags",
  "bstr",
@@ -2062,8 +2056,7 @@ dependencies = [
 [[package]]
 name = "gix-pack"
 version = "0.68.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e3484119cd19859d7d7639413c27e192478fa354d3f4ff5f7e3c041e8040f0f4"
+source = "git+https://github.com/jmfirth/firebox-gix-pack?rev=c20ce4e75b12fd4a29e5891eef9bb384c5f05c33#c20ce4e75b12fd4a29e5891eef9bb384c5f05c33"
 dependencies = [
  "clru",
  "gix-chunk",
@@ -2620,8 +2613,7 @@ dependencies = [
 [[package]]
 name = "home"
 version = "0.5.12"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cc627f471c528ff0c4a49e1d5e60450c8f6461dd6d10ba9dcd3a61d3dff7728d"
+source = "git+https://github.com/jmfirth/firebox-home?rev=1c20cc1fbf4a29e8479eec20048980ad5883a5fe#1c20cc1fbf4a29e8479eec20048980ad5883a5fe"
 dependencies = [
  "windows-sys 0.61.2",
 ]
@@ -3050,8 +3042,7 @@ dependencies = [
 [[package]]
 name = "jobserver"
 version = "0.1.34"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9afb3de4395d6b3e67a780b6de64b51c978ecf11cb9a462c66be7d4ca9039d33"
+source = "git+https://github.com/jmfirth/firebox-jobserver?rev=48e3684bf32dc39f7bc1b87d296b6c5028e373a1#48e3684bf32dc39f7bc1b87d296b6c5028e373a1"
 dependencies = [
  "getrandom 0.3.4",
  "libc",
@@ -3098,15 +3089,13 @@ checksum = "09edd9e8b54e49e587e4f6295a7d29c3ea94d469cb40ab8ca70b288248a81db2"
 
 [[package]]
 name = "libc"
-version = "0.2.184"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "48f5d2a454e16a5ea0f4ced81bd44e4cfc7bd3a507b61887c99fd3538b28e4af"
+version = "0.2.186"
+source = "git+https://github.com/jmfirth/firebox-libc?rev=e81b8c615f5bc0a1f401832c502fed53accd1a12#e81b8c615f5bc0a1f401832c502fed53accd1a12"
 
 [[package]]
 name = "libgit2-sys"
 version = "0.18.3+1.9.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c9b3acc4b91781bb0b3386669d325163746af5f6e4f73e6d2d630e09a35f3487"
+source = "git+https://github.com/jmfirth/firebox-libgit2-sys?rev=0f20bd235de02d4509b420de1bda46234fd791d0#0f20bd235de02d4509b420de1bda46234fd791d0"
 dependencies = [
  "cc",
  "libc",
@@ -3138,14 +3127,14 @@ dependencies = [
 
 [[package]]
 name = "libredox"
-version = "0.1.15"
+version = "0.1.25"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7ddbf48fd451246b1f8c2610bd3b4ac0cc6e149d89832867093ab69a17194f08"
+checksum = "61ff90caf6077a803a240f62fdbe88645a890bbca49ef8174c3cb0404362171d"
 dependencies = [
  "bitflags",
  "libc",
  "plain",
- "redox_syscall 0.7.3",
+ "redox_syscall 0.9.5",
 ]
 
 [[package]]
@@ -4118,9 +4107,9 @@ dependencies = [
 
 [[package]]
 name = "redox_syscall"
-version = "0.7.3"
+version = "0.9.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6ce70a74e890531977d37e532c34d45e9055d2409ed08ddba14529471ed0be16"
+checksum = "580c875845b41ecb1564ad1ae4703044cef774145e3d7a94dc2b3fa7c97868fd"
 dependencies = [
  "bitflags",
 ]
@@ -4728,11 +4717,10 @@ dependencies = [
 [[package]]
 name = "socket2"
 version = "0.6.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3a766e1110788c36f4fa1c2b71b387a7815aa65f88ce0229841826633d93723e"
+source = "git+https://github.com/jmfirth/firebox-socket2?rev=cf5526e0482ebade1f42520bce0d76f1e5dabe65#cf5526e0482ebade1f42520bce0d76f1e5dabe65"
 dependencies = [
  "libc",
- "windows-sys 0.61.2",
+ "windows-sys 0.60.2",
 ]
 
 [[package]]
@@ -4850,8 +4838,7 @@ dependencies = [
 [[package]]
 name = "tar"
 version = "0.4.45"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "22692a6476a21fa75fdfc11d452fda482af402c008cdbaf3476414e122040973"
+source = "git+https://github.com/jmfirth/firebox-tar?rev=ac07e10cfa1334bc6cfb71e9ac2077982775ffbe#ac07e10cfa1334bc6cfb71e9ac2077982775ffbe"
 dependencies = [
  "filetime",
  "libc",
@@ -4864,7 +4851,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.4.2",
+ "getrandom 0.3.4",
  "once_cell",
  "rustix",
  "windows-sys 0.61.2",
