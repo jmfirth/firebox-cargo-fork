@@ -79,12 +79,14 @@ use crate::util::cache_lock::CacheLockMode;
 use crate::util::context::FeatureUnification;
 use crate::util::errors::CargoResult;
 use anyhow::Context as _;
+use cargo_platform::Cfg;
 use cargo_util::paths;
 use cargo_util_schemas::core::PartialVersion;
 use cargo_util_terminal::report::Group;
 use cargo_util_terminal::report::Level;
 use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
+use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use tracing::{debug, trace};
 
@@ -263,6 +265,14 @@ pub fn resolve_ws_with_opts<'gctx>(
         // information
         (resolve, resolved_with_overrides)
     };
+
+    check_firebox_toolchain_patches(
+        ws,
+        &registry,
+        &resolved_with_overrides,
+        target_data,
+        requested_targets,
+    )?;
 
     let pkg_set = get_resolved_packages(&resolved_with_overrides, registry)?;
 
@@ -901,6 +911,7 @@ fn register_patch_entries(
     keep_previous: Keep<'_>,
 ) -> CargoResult<HashSet<PackageId>> {
     let mut avoid_patch_ids = HashSet::new();
+    let toolchain_patches = firebox_toolchain_patches(ws)?;
     for (url, patches) in ws.root_patch()?.iter() {
         for patch in patches {
             version_prefs.prefer_dependency(patch.dep.clone());
@@ -1000,9 +1011,127 @@ fn register_patch_entries(
                     && *id.source_id().canonical_url() == canonical
             }));
         }
+
+        // Firebox (firebox#FXG): a toolchain patch (see `firebox_toolchain_patches`) that the
+        // previous resolve does not use takes over the semver-compatible version of the crate it
+        // patches, instead of leaving the lock file's version in place until a `cargo update`.
+        // The toolchain supplies `[patch]` entries for the crates that carry its targets' arch
+        // support; a project whose Cargo.lock predates them must pick them up unmodified, the
+        // way it would pick up upstream support. A user's own `[patch]` behaves as upstream.
+        if let (Some(dir), Some(summaries)) = (
+            toolchain_patches.as_deref(),
+            registry.patches().get(&canonical),
+        ) {
+            for patch in summaries.iter().filter(|p| is_toolchain_patch(dir, p)) {
+                if previous.iter().any(|id| id == patch.package_id()) {
+                    continue;
+                }
+                avoid_patch_ids.extend(previous.iter().filter(|id| {
+                    id.name() == patch.name()
+                        && *id.source_id().canonical_url() == canonical
+                        && semver_compatible(id.version(), patch.version())
+                }));
+            }
+        }
     }
 
     Ok(avoid_patch_ids)
+}
+
+/// Firebox (firebox#FXG): the directory holding the toolchain's interim `[patch]` trees, from
+/// the `firebox.toolchain-patches` config key that the toolchain's `/.cargo/config.toml` sets.
+/// Only path patches under it are the toolchain's; without the key cargo behaves as upstream.
+fn firebox_toolchain_patches(ws: &Workspace<'_>) -> CargoResult<Option<PathBuf>> {
+    Ok(ws
+        .gctx()
+        .get::<Option<String>>("firebox.toolchain-patches")?
+        .map(PathBuf::from))
+}
+
+/// Whether `patch` is one of the toolchain's (a path source under `dir`).
+fn is_toolchain_patch(dir: &Path, patch: &Summary) -> bool {
+    let source = patch.source_id();
+    source.is_path()
+        && source
+            .url()
+            .to_file_path()
+            .is_ok_and(|path| path.starts_with(dir))
+}
+
+/// Firebox (firebox#FXG): a build for a Firebox target (`target_abi = "firebox"`) must never
+/// compile a crate the toolchain patches from its registry instead. Those crates' released
+/// versions do not know the target, and some of them build anyway with another target's ABI
+/// (crates.io `libc` compiles for wasm32-unknown-linux-muslfirebox with WALI's `time_t`, `stat`
+/// and syscall numbers), so a dependency requiring a newer version than the toolchain's patch
+/// would otherwise pass with nothing but an unused-patch warning.
+fn check_firebox_toolchain_patches(
+    ws: &Workspace<'_>,
+    registry: &PackageRegistry<'_>,
+    resolve: &Resolve,
+    target_data: &RustcTargetData<'_>,
+    requested_targets: &[CompileKind],
+) -> CargoResult<()> {
+    let Some(dir) = firebox_toolchain_patches(ws)? else {
+        return Ok(());
+    };
+    let firebox = requested_targets.iter().any(|kind| {
+        target_data.cfg(*kind).iter().any(|cfg| {
+            matches!(cfg, Cfg::KeyPair(key, value) if key.name == "target_abi" && value == "firebox")
+        })
+    });
+    if !firebox {
+        return Ok(());
+    }
+    for (url, summaries) in registry.patches() {
+        for patch in summaries.iter().filter(|p| is_toolchain_patch(&dir, p)) {
+            let Some(id) = resolve
+                .iter()
+                .find(|id| id.name() == patch.name() && id.source_id().canonical_url() == url)
+            else {
+                continue;
+            };
+            let mut required: Vec<String> = resolve
+                .iter()
+                .flat_map(|parent| {
+                    resolve
+                        .deps(parent)
+                        .filter(move |(dep, _)| *dep == id)
+                        .flat_map(move |(_, deps)| {
+                            deps.iter().map(move |dep| {
+                                format!(
+                                    "`{parent}` requires `{} {}`",
+                                    dep.package_name(),
+                                    dep.version_req()
+                                )
+                            })
+                        })
+                })
+                .collect();
+            required.sort();
+            required.dedup();
+            anyhow::bail!(
+                "`{name}` would be built from the registry ({id}) for a Firebox target, \
+                 but the Firebox toolchain patches `{name}` at version {patched} \
+                 and the registry's release does not support the target\n\
+                 {required}\n\
+                 help: the toolchain's patch cannot satisfy this requirement; \
+                 use a newer Firebox toolchain whose `{name}` patch does",
+                name = patch.name(),
+                patched = patch.version(),
+                required = required.join("\n"),
+            );
+        }
+    }
+    Ok(())
+}
+
+/// Whether `a` and `b` are in one semver-compatible range (`^a` admits `b` up to its bump).
+fn semver_compatible(a: &semver::Version, b: &semver::Version) -> bool {
+    match (a.major, b.major) {
+        (0, 0) if a.minor == 0 && b.minor == 0 => a.patch == b.patch,
+        (0, 0) => a.minor == b.minor,
+        (x, y) => x == y,
+    }
 }
 
 /// Locks each `[replace]` entry to a specific Package ID
