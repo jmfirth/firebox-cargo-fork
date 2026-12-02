@@ -31,7 +31,7 @@
 //! [`CompileMode::RunCustomBuild`]: crate::core::compiler::CompileMode::RunCustomBuild
 //! [instructions]: https://doc.rust-lang.org/cargo/reference/build-scripts.html#outputs-of-the-build-script
 
-use super::{BuildRunner, Job, Unit, Work, fingerprint, get_dynamic_search_path};
+use super::{BuildRunner, FileFlavor, Job, Unit, Work, fingerprint, get_dynamic_search_path};
 use crate::core::compiler::CompileMode;
 use crate::core::compiler::artifact;
 use crate::core::compiler::build_runner::UnitHash;
@@ -354,8 +354,19 @@ fn build_work(build_runner: &mut BuildRunner<'_, '_>, unit: &Unit) -> CargoResul
     } else {
         unit.target.name().to_string()
     };
-    // The host build script is staged with the host executable suffix.
-    let to_exec = script_dir.join(format!("{bin_name}{}", std::env::consts::EXE_SUFFIX));
+    // Run the file the host compiler actually produced. Its executable suffix
+    // belongs to the host *rustc*, which need not share cargo's own target: a
+    // Firebox Linux-host cargo drives a `wasm32-wasmer-wasi` rustc whose
+    // executables end in `.wasm` (#216, #BC0). Neither cargo's EXE_SUFFIX nor a
+    // bare name is right in that pairing; the compiled output's extension is.
+    let host_suffix = build_runner
+        .outputs(build_script_unit)?
+        .iter()
+        .find(|o| o.flavor == FileFlavor::Normal)
+        .and_then(|o| o.path.extension())
+        .map(|ext| format!(".{}", ext.to_string_lossy()))
+        .unwrap_or_default();
+    let to_exec = script_dir.join(format!("{bin_name}{host_suffix}"));
 
     // Start preparing the process to execute, starting out with some
     // environment variables. Note that the profile-related environment

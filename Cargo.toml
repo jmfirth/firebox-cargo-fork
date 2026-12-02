@@ -307,14 +307,14 @@ libssh2-sys = { path = "third-party/libssh2-sys" }
 # Firebox #244: keep standalone Cargo and Rust bootstrap on the same
 # dependency sources for WASIX file time, tar permissions and the jobserver.
 filetime = { git = "https://github.com/jmfirth/firebox-filetime", rev = "d3a70a7c89622ce9e56401161b0760a3a9ef2105" }
-tar = { git = "https://github.com/jmfirth/firebox-tar", rev = "239e42bf62a3977c0a09b24caed6c45a1ba3b9b5" }
+tar = { git = "https://github.com/jmfirth/firebox-tar", rev = "a281e780c9a4097f94144df8037ec0a84fd91ce3" }
 jobserver = { git = "https://github.com/jmfirth/firebox-jobserver", rev = "48e3684bf32dc39f7bc1b87d296b6c5028e373a1" }
 # Firebox #186: WASIX capability and executable-bit support for gitoxide.
 gix-fs = { git = "https://github.com/jmfirth/firebox-gix-fs", rev = "7227c790b03e37bb47eff0cd685f3753b6748517" }
 # Extend the AIX/Hurd stat timestamps arm to WASIX.
 # wasi-libc's libc::stat uses POSIX-2008 st_mtim/st_ctim, not Linux's
 # st_mtime/st_mtime_nsec. Same fork pattern as gix-fs above.
-gix-index = { git = "https://github.com/jmfirth/firebox-gix-index", rev = "9678f994bde4b0e3002980efb98f1c6cc55244fc" }
+gix-index = { git = "https://github.com/jmfirth/firebox-gix-index", rev = "b22f886377a6e0f3efdc306e14e1639328a85708" }
 # Keep the WASIX flock and filesystem constants aligned with wasix-libc.
 libc = { git = "https://github.com/jmfirth/firebox-libc", rev = "e81b8c615f5bc0a1f401832c502fed53accd1a12" }
 # Expose the POSIX socket path to WASIX.
